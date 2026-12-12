@@ -2,7 +2,7 @@
 
 Aplicación web ligera y autocontenida en un único archivo HTML para crear, personalizar y organizar **Tier Lists** con imágenes locales desde tu ordenador. Diseñada para funcionar tanto desde **GitHub Pages** como **100 % sin conexión a internet**, sin dependencias de compilación y **sin almacenar ningún dato o caché persistente** al recargar o cerrar el navegador.
 
-🔗 **Demo en vivo (GitHub Pages):** [https://tu-usuario.github.io/tu-repositorio/](https://tu-usuario.github.io/tu-repositorio/)
+🔗 **Demo en vivo (GitHub Pages):** [https://camilonunez141.github.io/tier-list-interactiva/](https://camilonunez141.github.io/tier-list-interactiva/)
 
 ---
 
@@ -55,12 +55,12 @@ Aplicación web ligera y autocontenida en un único archivo HTML para crear, per
 
 ### Opción 1: En línea mediante GitHub Pages
 Accede directamente desde cualquier navegador a:
-- **[https://tu-usuario.github.io/tu-repositorio/](https://tu-usuario.github.io/tu-repositorio/)**
+- **[https://camilonunez141.github.io/tier-list-interactiva/](https://camilonunez141.github.io/tier-list-interactiva/)**
 
 ### Opción 2: En local (100 % Offline)
 1. Descarga o clona este repositorio en tu equipo:
    ```bash
-   git clone https://github.com/tu-usuario/tu-repositorio.git
+   git clone https://github.com/camilonunez141/tier-list-interactiva.git
    ```
 2. Abre el archivo **`index.html`** con doble clic en cualquier navegador moderno (Chrome, Firefox, Edge, Brave, Safari).
 3. No requiere servidor local, instalación de paquetes ni conexión a internet.
