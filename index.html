@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tier List Name</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 24px 48px;
+    }
+
+    /* Barra superior de controles */
+    .top-toolbar {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      min-height: 36px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Contador total de imágenes en la barra superior */
+    .total-counter {
+      background-color: #161616;
+      color: #bdbdbd;
+      border: 1px solid #2b2b2b;
+      border-radius: 6px;
+      height: 34px;
+      padding: 0 11px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      user-select: none;
+    }
+
+    .total-counter strong {
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .ctrl-btn {
+      background-color: #1c1c1c;
+      color: #e2e2e2;
+      border: 1px solid #303030;
+      border-radius: 6px;
+      height: 34px;
+      padding: 0 11px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+      user-select: none;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      background-color: #2a2a2a;
+      border-color: #4a4a4a;
+      color: #ffffff;
+    }
+
+    .ctrl-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .ctrl-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* Botón Candado con transición de desvanecimiento suave */
+    .lock-btn {
+      width: 36px;
+      padding: 0;
+      opacity: 1;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 1s ease;
+    }
+
+    .lock-btn.is-closed {
+      background-color: #2b1d1e;
+      border-color: #6e3638;
+      color: #ff6b6e;
+    }
+
+    .lock-btn.is-faded {
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .lock-btn:hover {
+      opacity: 1 !important;
+      transition: opacity 0.12s ease, background-color 0.15s ease, border-color 0.15s ease !important;
+    }
+
+    /* Título editable centrado */
+    .tier-title {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+      text-align: center;
+      margin-bottom: 24px;
+      padding: 4px 14px;
+      border-radius: 6px;
+      outline: none;
+      cursor: text;
+      transition: background-color 0.15s ease;
+    }
+
+    .tier-title:hover,
+    .tier-title:focus {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Contenedor principal de filas */
+    .tier-board {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Cada fila de la Tier List */
+    .tier-row {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      width: 100%;
+    }
+
+    /* Bloque de color con la letra */
+    .tier-label {
+      width: 96px;
+      min-width: 96px;
+      min-height: 74px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+      user-select: none;
+      flex-shrink: 0;
+      align-self: stretch;
+    }
+
+    /* Área oscura donde caen y se ordenan las miniaturas */
+    .tier-dropzone {
+      position: relative;
+      flex: 1;
+      min-height: 68px;
+      background-color: #1b1b1b;
+      border-radius: 6px;
+      padding: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      align-content: flex-start;
+      gap: 6px;
+      transition: background-color 0.15s ease, outline-color 0.15s ease;
+    }
+
+    .tier-dropzone.drag-over {
+      background-color: #282828;
+      outline: 2px dashed rgba(255, 255, 255, 0.45);
+      outline-offset: -2px;
+    }
+
+    /* Controles derechos fijos al extremo derecho (.row-right-controls con margin-left: auto) */
+    .row-right-controls {
+      margin-left: auto;
+      align-self: center;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-left: 6px;
+      flex-shrink: 0;
+      z-index: 3;
+    }
+
+    .row-count-badge {
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 4px;
+      background-color: rgba(255, 255, 255, 0.06);
+      color: #9e9e9e;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .row-trash-btn {
+      width: 26px;
+      height: 26px;
+      border: none;
+      border-radius: 5px;
+      background-color: transparent;
+      color: #6e6e6e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .row-trash-btn:hover {
+      background-color: rgba(255, 59, 63, 0.18);
+      color: #ff5b5f;
+    }
+
+    .row-trash-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    /* Miniaturas de tamaño fijo 62x62px con fondo auténticamente transparente */
+    .tier-item {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      min-width: 62px;
+      min-height: 62px;
+      flex: 0 0 62px;
+      flex-shrink: 0;
+      border-radius: 4px;
+      overflow: hidden;
+      background-color: transparent;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .tier-item:active {
+      cursor: grabbing;
+    }
+
+    .tier-item.dragging {
+      opacity: 0.4;
+      transform: scale(0.95);
+    }
+
+    .tier-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background-color: transparent;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Botón X en la esquina superior derecha de cada imagen */
+    .remove-btn {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 17px;
+      height: 17px;
+      border: none;
+      border-radius: 50%;
+      background-color: rgba(0, 0, 0, 0.78);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.85;
+      transition: background-color 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+      z-index: 2;
+    }
+
+    .tier-item:hover .remove-btn {
+      opacity: 1;
+    }
+
+    .remove-btn:hover {
+      background-color: #ff3b3f;
+      transform: scale(1.1);
+    }
+
+    /* Sección inferior para cargar carpetas e imágenes */
+    .staging-wrapper {
+      width: 100%;
+      max-width: 1100px;
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .staging-header {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .folder-btn {
+      background-color: #1c1c1c;
+      color: #ffffff;
+      border: 1px solid #343434;
+    }
+
+    .folder-btn.drag-over {
+      background-color: #2b2b2b;
+      border-color: rgba(255, 255, 255, 0.6);
+    }
+
+    .staging-dropzone {
+      position: relative;
+      width: 100%;
+      min-height: 86px;
+      background-color: #151515;
+      border: 1px dashed #323232;
+      border-radius: 6px;
+      padding: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      align-content: flex-start;
+      gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .staging-dropzone.drag-over {
+      background-color: #262626;
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    .staging-hint {
+      flex: 1;
+      min-width: 220px;
+      align-self: center;
+      text-align: center;
+      color: #6f6f6f;
+      font-size: 13px;
+      font-weight: 700;
+      pointer-events: none;
+      user-select: none;
+      padding: 20px 8px;
+    }
+
+    .staging-dropzone:has(.tier-item) .staging-hint,
+    .staging-dropzone:has(.staging-notice) .staging-hint {
+      display: none;
+    }
+
+    /* Aviso informativo dentro de la bandeja inferior */
+    .staging-notice {
+      width: 100%;
+      background-color: #24201b;
+      border: 1px solid #594425;
+      color: #f3d299;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      z-index: 4;
+    }
+
+    .staging-notice.toast-success {
+      background-color: #19261d;
+      border-color: #2f5e3b;
+      color: #9be8b0;
+    }
+
+    .staging-notice-btn {
+      background-color: #ffa468;
+      color: #111111;
+      border: none;
+      border-radius: 5px;
+      padding: 5px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .staging-notice-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .staging-notice-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Estado bloqueado (Candado cerrado) */
+    body.is-locked .remove-btn,
+    body.is-locked .row-trash-btn,
+    body.is-locked .row-right-controls,
+    body.is-locked .row-count-badge,
+    body.is-locked .total-counter,
+    body.is-locked .toolbar-actions,
+    body.is-locked .staging-header,
+    body.is-locked .staging-hint,
+    body.is-locked .staging-notice {
+      display: none !important;
+    }
+
+    body.is-locked .staging-wrapper:not(:has(.tier-item)) {
+      display: none !important;
+    }
+
+    body.is-locked .staging-dropzone {
+      border-style: solid;
+      border-color: transparent;
+    }
+
+    body.is-locked .tier-item {
+      cursor: default;
+    }
+
+    body.is-locked .tier-title {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    body.is-locked .tier-title:hover {
+      background-color: transparent;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 16px 12px 36px;
+      }
+
+      .tier-label {
+        width: 64px;
+        min-width: 64px;
+        min-height: 68px;
+        font-size: 20px;
+      }
+
+      .tier-dropzone {
+        min-height: 68px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Barra superior de controles -->
+  <div class="top-toolbar">
+    <div class="toolbar-actions" id="toolbarActions">
+      <div class="total-counter" id="totalCounter" title="Total de imágenes cargadas en la página">
+        <span>Total:</span>
+        <strong id="totalCountValue">0</strong>
+      </div>
+
+      <button type="button" class="ctrl-btn" id="resetAllBtn" title="Restaurar (borrar todas las imágenes de todas las filas)">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span>Restaurar</span>
+      </button>
+
+      <button type="button" class="ctrl-btn" id="removeRowBtn" title="Quitar última fila (mínimo hasta la B)">
+        <svg viewBox="0 0 24 24">
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        <span>Fila</span>
+      </button>
+
+      <button type="button" class="ctrl-btn" id="addRowBtn" title="Agregar fila (máximo hasta la F)">
+        <svg viewBox="0 0 24 24">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        <span>Fila</span>
+      </button>
+    </div>
+
+    <button type="button" class="ctrl-btn lock-btn" id="lockBtn" title="Bloquear / Desbloquear edición">
+      <svg id="lockIconOpen" viewBox="0 0 24 24">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+      </svg>
+      <svg id="lockIconClosed" viewBox="0 0 24 24" style="display: none;">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Título editable -->
+  <h1 class="tier-title" contenteditable="true" spellcheck="false">Tier List Name</h1>
+
+  <!-- Contenedor principal de las filas -->
+  <main class="tier-board" id="tierBoard"></main>
+
+  <!-- Bandeja inferior para carpetas e imágenes sin clasificar -->
+  <section class="staging-wrapper" id="stagingWrapper">
+    <div class="staging-header">
+      <button type="button" class="ctrl-btn folder-btn" id="addFolderBtn" title="Seleccionar una carpeta con imágenes del dispositivo">
+        <svg viewBox="0 0 24 24">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+          <line x1="12" y1="11" x2="12" y2="17" />
+          <line x1="9" y1="14" x2="15" y2="14" />
+        </svg>
+        <span>+ Agregar Carpeta</span>
+      </button>
+
+      <button type="button" class="ctrl-btn folder-btn" id="addImagesBtn" title="Seleccionar una o varias imágenes desde el explorador de archivos">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <polyline points="21 15 16 10 5 21" />
+        </svg>
+        <span>+ Agregar Imágenes</span>
+      </button>
+
+      <!-- Sin atributo accept en carpeta para evitar bloqueos en portales de archivos de Linux -->
+      <input type="file" id="folderInput" webkitdirectory directory multiple style="display: none;" />
+      <input type="file" id="imagesInput" accept="image/*" multiple style="display: none;" />
+    </div>
+
+    <div class="staging-dropzone" id="stagingZone">
+      <span class="staging-hint">Arrastra aquí una carpeta o imágenes locales, o usa "+ Agregar Carpeta"</span>
+      <div class="row-right-controls" id="stagingControls">
+        <button type="button" class="row-trash-btn" id="clearStagingBtn" title="Vaciar imágenes de esta bandeja">
+          <svg viewBox="0 0 24 24">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            <path d="M10 11v6" />
+            <path d="M14 11v6" />
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (() => {
+      const TIER_DEFINITIONS = [
+        { letter: 'S', color: '#ff363c' },
+        { letter: 'A', color: '#ff9e67' },
+        { letter: 'B', color: '#d8e15b' },
+        { letter: 'C', color: '#759446' },
+        { letter: 'D', color: '#6cd9dc' },
+        { letter: 'E', color: '#dfa9d6' },
+        { letter: 'F', color: '#a692e5' }
+      ];
+
+      const MIN_ROWS = 3; // S, A, B
+      const MAX_ROWS = TIER_DEFINITIONS.length; // S hasta F
+      const IMAGE_EXT_REGEX = /\.(png|jpe?g|webp|gif|bmp|svg|avif)$/i;
+
+      const tierBoard = document.getElementById('tierBoard');
+      const titleEl = document.querySelector('.tier-title');
+      const totalCountValue = document.getElementById('totalCountValue');
+      const resetAllBtn = document.getElementById('resetAllBtn');
+      const removeRowBtn = document.getElementById('removeRowBtn');
+      const addRowBtn = document.getElementById('addRowBtn');
+      const lockBtn = document.getElementById('lockBtn');
+      const lockIconOpen = document.getElementById('lockIconOpen');
+      const lockIconClosed = document.getElementById('lockIconClosed');
+      const addFolderBtn = document.getElementById('addFolderBtn');
+      const addImagesBtn = document.getElementById('addImagesBtn');
+      const folderInput = document.getElementById('folderInput');
+      const imagesInput = document.getElementById('imagesInput');
+      const stagingZone = document.getElementById('stagingZone');
+      const stagingControls = document.getElementById('stagingControls');
+      const clearStagingBtn = document.getElementById('clearStagingBtn');
+
+      let draggedItem = null;
+      let isLocked = false;
+      let lockFadeTimer = null;
+      let noticeTimer = null;
+
+      // Evitar saltos de línea con Enter en el título editable
+      titleEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          titleEl.blur();
+        }
+      });
+
+      /**
+       * Verifica si un objeto File corresponde a una imagen válida por MIME type o extensión.
+       * @param {File} file
+       * @returns {boolean}
+       */
+      function isValidImageFile(file) {
+        if (!file || typeof file.name !== 'string') return false;
+        if (file.type && file.type.startsWith('image/')) return true;
+        return IMAGE_EXT_REGEX.test(file.name);
+      }
+
+      /**
+       * Actualiza en tiempo real el contador numérico de cada fila y el total general.
+       */
+      function updateImageCounters() {
+        let totalImages = 0;
+
+        tierBoard.querySelectorAll('.tier-row').forEach((row) => {
+          const dropzone = row.querySelector('.tier-dropzone');
+          const badge = row.querySelector('.row-count-badge');
+          const rowCount = dropzone ? dropzone.querySelectorAll('.tier-item').length : 0;
+          if (badge) {
+            badge.textContent = rowCount;
+          }
+          totalImages += rowCount;
+        });
+
+        const stagingCount = stagingZone.querySelectorAll('.tier-item').length;
+        totalImages += stagingCount;
+
+        if (totalCountValue) {
+          totalCountValue.textContent = totalImages;
+        }
+      }
+
+      /**
+       * Elimina miniaturas del DOM liberando su ObjectURL y actualiza los contadores.
+       * @param {NodeListOf<HTMLElement>|HTMLElement[]} items
+       */
+      function removeTierItems(items) {
+        items.forEach((item) => {
+          const img = item.querySelector('img');
+          if (img && img.src && img.src.startsWith('blob:')) {
+            URL.revokeObjectURL(img.src);
+          }
+          item.remove();
+        });
+        updateImageCounters();
+      }
+
+      /**
+       * Crea una miniatura interactiva de 62x62px con su botón de cierre X y eventos de arrastre.
+       * @param {string} src - URL de la imagen (ObjectURL)
+       * @param {string} altText - Nombre descriptivo
+       * @returns {HTMLElement}
+       */
+      function createTierItem(src, altText) {
+        const item = document.createElement('div');
+        item.className = 'tier-item';
+        item.draggable = !isLocked;
+
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = altText || 'Imagen';
+        img.loading = 'lazy';
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'remove-btn';
+        removeBtn.title = 'Eliminar imagen';
+        removeBtn.textContent = '×';
+
+        removeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (isLocked) return;
+          removeTierItems([item]);
+        });
+
+        item.addEventListener('dragstart', (e) => {
+          if (isLocked) {
+            e.preventDefault();
+            return;
+          }
+          draggedItem = item;
+          item.classList.add('dragging');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', 'tier-item');
+          }
+        });
+
+        item.addEventListener('dragend', () => {
+          item.classList.remove('dragging');
+          draggedItem = null;
+          document.querySelectorAll('.tier-dropzone, .staging-dropzone').forEach((z) => {
+            z.classList.remove('drag-over');
+          });
+          updateImageCounters();
+        });
+
+        item.appendChild(img);
+        item.appendChild(removeBtn);
+        return item;
+      }
+
+      /**
+       * Determina antes de qué miniatura insertar el elemento arrastrado según la posición del cursor.
+       * @param {HTMLElement} container
+       * @param {number} x
+       * @param {number} y
+       * @returns {HTMLElement|null}
+       */
+      function getInsertBeforeElement(container, x, y) {
+        const items = [...container.querySelectorAll('.tier-item:not(.dragging)')];
+        for (const child of items) {
+          const rect = child.getBoundingClientRect();
+          const inSameRow = y >= rect.top - 4 && y <= rect.bottom + 4;
+          if (inSameRow && x < rect.left + rect.width / 2) {
+            return child;
+          }
+          if (y < rect.top - 4) {
+            return child;
+          }
+        }
+        return null;
+      }
+
+      /**
+       * Muestra un aviso o notificación temporal en la bandeja inferior antes de .row-right-controls.
+       * @param {string} message
+       * @param {object} [options]
+       */
+      function showStagingNotice(message, { withFolderButton = false, isSuccess = false, autoHideMs = 0 } = {}) {
+        clearStagingNotice();
+
+        const notice = document.createElement('div');
+        notice.className = 'staging-notice' + (isSuccess ? ' toast-success' : '');
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = message;
+        notice.appendChild(textSpan);
+
+        if (withFolderButton) {
+          const selectBtn = document.createElement('button');
+          selectBtn.type = 'button';
+          selectBtn.className = 'staging-notice-btn';
+          selectBtn.textContent = 'Seleccionar carpeta';
+          selectBtn.addEventListener('click', () => {
+            if (isLocked) return;
+            folderInput.value = '';
+            folderInput.click();
+          });
+          notice.appendChild(selectBtn);
+        }
+
+        if (stagingControls && stagingControls.parentElement === stagingZone) {
+          stagingZone.insertBefore(notice, stagingControls);
+        } else {
+          stagingZone.appendChild(notice);
+        }
+
+        if (autoHideMs > 0) {
+          noticeTimer = setTimeout(() => {
+            clearStagingNotice();
+          }, autoHideMs);
+        }
+      }
+
+      /**
+       * Elimina cualquier aviso activo de la bandeja inferior.
+       */
+      function clearStagingNotice() {
+        if (noticeTimer) {
+          clearTimeout(noticeTimer);
+          noticeTimer = null;
+        }
+        const existing = stagingZone.querySelector('.staging-notice');
+        if (existing) existing.remove();
+      }
+
+      /**
+       * Procesa archivos locales ordenados naturalmente e inserta las miniaturas en la zona destino
+       * siempre antes de .row-right-controls.
+       * @param {FileList|File[]} files
+       * @param {HTMLElement} targetZone
+       * @returns {number}
+       */
+      function handleLocalFiles(files, targetZone) {
+        if (isLocked || !files || files.length === 0) return 0;
+
+        const imageFiles = Array.from(files)
+          .filter(isValidImageFile)
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+
+        if (imageFiles.length === 0) return 0;
+
+        clearStagingNotice();
+
+        const fragment = document.createDocumentFragment();
+        for (const file of imageFiles) {
+          const objectUrl = URL.createObjectURL(file);
+          const newItem = createTierItem(objectUrl, file.name);
+          fragment.appendChild(newItem);
+        }
+
+        const anchorEl = targetZone.querySelector(':scope > .row-right-controls');
+        if (anchorEl && anchorEl.parentElement === targetZone) {
+          targetZone.insertBefore(fragment, anchorEl);
+        } else {
+          targetZone.appendChild(fragment);
+        }
+
+        updateImageCounters();
+
+        const count = imageFiles.length;
+        showStagingNotice(
+          count === 1 ? '1 imagen cargada' : `${count} imágenes cargadas`,
+          { isSuccess: true, autoHideMs: 2500 }
+        );
+
+        return count;
+      }
+
+      /**
+       * Recorre recursivamente un arreglo de FileSystemEntry usando do...while en readEntries
+       * para superar el límite de 100 elementos por lote.
+       * @param {FileSystemEntry[]} rootEntries
+       * @returns {Promise<File[]>}
+       */
+      async function readAllFilesFromEntries(rootEntries) {
+        const collectedFiles = [];
+
+        async function traverseEntry(entry) {
+          if (!entry) return;
+
+          if (entry.isFile) {
+            await new Promise((resolve) => {
+              entry.file(
+                (file) => {
+                  collectedFiles.push(file);
+                  resolve();
+                },
+                () => resolve()
+              );
+            });
+          } else if (entry.isDirectory) {
+            const dirReader = entry.createReader();
+            let batch;
+            do {
+              batch = await new Promise((resolve) => {
+                dirReader.readEntries(
+                  (entries) => resolve(entries || []),
+                  () => resolve([])
+                );
+              });
+              for (const childEntry of batch) {
+                await traverseEntry(childEntry);
+              }
+            } while (batch.length > 0);
+          }
+        }
+
+        for (const entry of rootEntries) {
+          if (entry) await traverseEntry(entry);
+        }
+
+        return collectedFiles;
+      }
+
+      /**
+       * Recorre recursivamente handles de la File System Access API.
+       * @param {Promise<FileSystemHandle|null>[]} handlePromises
+       * @returns {Promise<File[]>}
+       */
+      async function readAllFilesFromHandles(handlePromises) {
+        const collectedFiles = [];
+
+        async function traverseHandle(handle) {
+          if (!handle) return;
+
+          if (handle.kind === 'file') {
+            try {
+              const file = await handle.getFile();
+              if (file) collectedFiles.push(file);
+            } catch (_) {}
+          } else if (handle.kind === 'directory') {
+            try {
+              for await (const [, entryHandle] of handle.entries()) {
+                await traverseHandle(entryHandle);
+              }
+            } catch (_) {}
+          }
+        }
+
+        for (const promise of handlePromises) {
+          if (!promise) continue;
+          try {
+            const handle = await promise;
+            await traverseHandle(handle);
+          } catch (_) {}
+        }
+
+        return collectedFiles;
+      }
+
+      /**
+       * Detecta si lo arrastrado parece una carpeta bloqueada por el navegador o portal del SO.
+       * @param {File[]} rawFiles
+       * @param {(FileSystemEntry|null)[]} entries
+       * @returns {boolean}
+       */
+      function looksLikeBlockedDirectoryDrop(rawFiles, entries) {
+        if (entries.some((entry) => entry && entry.isDirectory)) {
+          return true;
+        }
+        return rawFiles.some((file) => {
+          const hasNoImageExt = !IMAGE_EXT_REGEX.test(file.name || '');
+          const hasEmptyType = !file.type;
+          const isDirLikeSize = file.size === 0 || file.size === 4096;
+          return hasNoImageExt && (hasEmptyType || isDirLikeSize);
+        });
+      }
+
+      /**
+       * Captura síncronamente todas las fuentes de DataTransfer en el primer tick del evento drop
+       * y resuelve recursivamente carpetas y archivos de imagen.
+       * @param {DataTransfer} dataTransfer
+       * @returns {Promise<{ files: File[], blockedFolderDetected: boolean }>}
+       */
+      async function extractDroppedFiles(dataTransfer) {
+        if (!dataTransfer) return { files: [], blockedFolderDetected: false };
+
+        // 1. Captura síncrona inmediata antes de cualquier await
+        const items = Array.from(dataTransfer.items || []);
+        const entries = items.map((it) => (typeof it.webkitGetAsEntry === 'function' ? it.webkitGetAsEntry() : null));
+        const handles = items.map((it) => (typeof it.getAsFileSystemHandle === 'function' ? it.getAsFileSystemHandle() : null));
+        const rawFiles = Array.from(dataTransfer.files || []);
+
+        // 2. Intentar webkitGetAsEntry
+        if (entries.some(Boolean)) {
+          const entryFiles = await readAllFilesFromEntries(entries);
+          if (entryFiles.some(isValidImageFile)) {
+            return { files: entryFiles, blockedFolderDetected: false };
+          }
+        }
+
+        // 3. Intentar getAsFileSystemHandle
+        if (handles.some(Boolean)) {
+          const handleFiles = await readAllFilesFromHandles(handles);
+          if (handleFiles.some(isValidImageFile)) {
+            return { files: handleFiles, blockedFolderDetected: false };
+          }
+        }
+
+        // 4. Respaldo directo con e.dataTransfer.files
+        if (rawFiles.some(isValidImageFile)) {
+          return { files: rawFiles, blockedFolderDetected: false };
+        }
+
+        const blockedFolderDetected = looksLikeBlockedDirectoryDrop(rawFiles, entries);
+        return { files: [], blockedFolderDetected };
+      }
+
+      /**
+       * Configura eventos Drag & Drop para reordenar miniaturas internas y recibir archivos/carpetas externas.
+       * @param {HTMLElement} zone
+       * @param {HTMLElement} endAnchor
+       */
+      function bindDropzoneEvents(zone, endAnchor) {
+        let dragCounter = 0;
+
+        zone.addEventListener('dragenter', (e) => {
+          e.preventDefault();
+          if (isLocked) return;
+          dragCounter++;
+          if (e.dataTransfer) {
+            e.dataTransfer.dropEffect = draggedItem ? 'move' : 'copy';
+          }
+          zone.classList.add('drag-over');
+        });
+
+        zone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (isLocked) return;
+
+          if (draggedItem) {
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+            zone.classList.add('drag-over');
+
+            const afterElement = getInsertBeforeElement(zone, e.clientX, e.clientY);
+            if (afterElement === null) {
+              if (endAnchor && endAnchor.parentElement === zone) {
+                if (endAnchor.previousElementSibling !== draggedItem) {
+                  zone.insertBefore(draggedItem, endAnchor);
+                  updateImageCounters();
+                }
+              } else {
+                zone.appendChild(draggedItem);
+                updateImageCounters();
+              }
+            } else if (afterElement.parentElement === zone && afterElement !== draggedItem && afterElement.previousElementSibling !== draggedItem) {
+              zone.insertBefore(draggedItem, afterElement);
+              updateImageCounters();
+            }
+          } else {
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+            zone.classList.add('drag-over');
+          }
+        });
+
+        zone.addEventListener('dragleave', (e) => {
+          dragCounter = Math.max(0, dragCounter - 1);
+          if (dragCounter === 0 || !zone.contains(e.relatedTarget)) {
+            dragCounter = 0;
+            zone.classList.remove('drag-over');
+          }
+        });
+
+        zone.addEventListener('drop', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dragCounter = 0;
+          zone.classList.remove('drag-over');
+          if (isLocked || draggedItem) return;
+
+          const { files, blockedFolderDetected } = await extractDroppedFiles(e.dataTransfer);
+          if (files.length > 0) {
+            handleLocalFiles(files, zone);
+          } else if (blockedFolderDetected) {
+            showStagingNotice(
+              'El sistema bloqueó la lectura directa de la carpeta arrastrada.',
+              { withFolderButton: true }
+            );
+          }
+        });
+      }
+
+      /**
+       * Construye una fila completa (bloque de letra + zona de soltado + contador + botón papelera).
+       * @param {{ letter: string, color: string }} def
+       * @returns {HTMLElement}
+       */
+      function createTierRow(def) {
+        const row = document.createElement('div');
+        row.className = 'tier-row';
+
+        const label = document.createElement('div');
+        label.className = 'tier-label';
+        label.style.backgroundColor = def.color;
+        label.textContent = def.letter;
+
+        const dropzone = document.createElement('div');
+        dropzone.className = 'tier-dropzone';
+        dropzone.dataset.tier = def.letter;
+
+        const rightControls = document.createElement('div');
+        rightControls.className = 'row-right-controls';
+
+        const countBadge = document.createElement('span');
+        countBadge.className = 'row-count-badge';
+        countBadge.title = `Imágenes en la fila ${def.letter}`;
+        countBadge.textContent = '0';
+
+        const trashBtn = document.createElement('button');
+        trashBtn.type = 'button';
+        trashBtn.className = 'row-trash-btn';
+        trashBtn.title = `Borrar imágenes de la fila ${def.letter}`;
+        trashBtn.innerHTML = `
+          <svg viewBox="0 0 24 24">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            <path d="M10 11v6" />
+            <path d="M14 11v6" />
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+          </svg>
+        `;
+
+        trashBtn.addEventListener('click', () => {
+          if (isLocked) return;
+          removeTierItems(dropzone.querySelectorAll('.tier-item'));
+        });
+
+        rightControls.appendChild(countBadge);
+        rightControls.appendChild(trashBtn);
+        dropzone.appendChild(rightControls);
+        bindDropzoneEvents(dropzone, rightControls);
+
+        row.appendChild(label);
+        row.appendChild(dropzone);
+        return row;
+      }
+
+      /**
+       * Actualiza el estado habilitado/deshabilitado de los botones "- Fila" y "+ Fila".
+       */
+      function updateRowControlButtons() {
+        const currentCount = tierBoard.children.length;
+        removeRowBtn.disabled = currentCount <= MIN_ROWS;
+        addRowBtn.disabled = currentCount >= MAX_ROWS;
+      }
+
+      /**
+       * Inicia el temporizador de 2 segundos para desvanecer el candado cuando está bloqueado.
+       */
+      function scheduleLockFade() {
+        clearTimeout(lockFadeTimer);
+        if (!isLocked) {
+          lockBtn.classList.remove('is-faded');
+          return;
+        }
+        lockFadeTimer = setTimeout(() => {
+          if (isLocked && !lockBtn.matches(':hover')) {
+            lockBtn.classList.add('is-faded');
+          }
+        }, 2000);
+      }
+
+      /**
+       * Alterna entre modo desbloqueado y bloqueado.
+       * @param {boolean} locked
+       */
+      function setLockedState(locked) {
+        isLocked = locked;
+        document.body.classList.toggle('is-locked', isLocked);
+        lockBtn.classList.toggle('is-closed', isLocked);
+        lockBtn.classList.remove('is-faded');
+
+        lockIconOpen.style.display = isLocked ? 'none' : 'block';
+        lockIconClosed.style.display = isLocked ? 'block' : 'none';
+        lockBtn.title = isLocked ? 'Desbloquear edición' : 'Bloquear edición';
+
+        titleEl.contentEditable = isLocked ? 'false' : 'true';
+        if (isLocked) {
+          titleEl.blur();
+          scheduleLockFade();
+        } else {
+          clearTimeout(lockFadeTimer);
+        }
+
+        document.querySelectorAll('.tier-item').forEach((item) => {
+          item.draggable = !isLocked;
+        });
+      }
+
+      // Comportamiento de desvanecimiento y reaparición del candado
+      lockBtn.addEventListener('mouseenter', () => {
+        if (!isLocked) return;
+        clearTimeout(lockFadeTimer);
+        lockBtn.classList.remove('is-faded');
+      });
+
+      lockBtn.addEventListener('mouseleave', () => {
+        if (isLocked) {
+          scheduleLockFade();
+        }
+      });
+
+      // Permitir soltar carpeta o imágenes directamente sobre los botones "+ Agregar Carpeta" y "+ Agregar Imágenes"
+      function bindButtonDropEvents(btn) {
+        let btnDragCounter = 0;
+
+        btn.addEventListener('dragenter', (e) => {
+          e.preventDefault();
+          if (isLocked) return;
+          btnDragCounter++;
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+          btn.classList.add('drag-over');
+        });
+
+        btn.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (isLocked) return;
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+          btn.classList.add('drag-over');
+        });
+
+        btn.addEventListener('dragleave', (e) => {
+          btnDragCounter = Math.max(0, btnDragCounter - 1);
+          if (btnDragCounter === 0 || !btn.contains(e.relatedTarget)) {
+            btnDragCounter = 0;
+            btn.classList.remove('drag-over');
+          }
+        });
+
+        btn.addEventListener('drop', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          btnDragCounter = 0;
+          btn.classList.remove('drag-over');
+          if (isLocked || draggedItem) return;
+
+          const { files, blockedFolderDetected } = await extractDroppedFiles(e.dataTransfer);
+          if (files.length > 0) {
+            handleLocalFiles(files, stagingZone);
+          } else if (blockedFolderDetected) {
+            showStagingNotice(
+              'El sistema bloqueó la lectura directa de la carpeta arrastrada.',
+              { withFolderButton: true }
+            );
+          }
+        });
+      }
+
+      bindButtonDropEvents(addFolderBtn);
+      bindButtonDropEvents(addImagesBtn);
+
+      // Botón "+ Agregar Carpeta"
+      addFolderBtn.addEventListener('click', () => {
+        if (isLocked) return;
+        folderInput.value = '';
+        folderInput.click();
+      });
+
+      folderInput.addEventListener('change', () => {
+        if (isLocked) return;
+        if (folderInput.files && folderInput.files.length > 0) {
+          handleLocalFiles(folderInput.files, stagingZone);
+        }
+        folderInput.value = '';
+      });
+
+      // Botón "+ Agregar Imágenes"
+      addImagesBtn.addEventListener('click', () => {
+        if (isLocked) return;
+        imagesInput.value = '';
+        imagesInput.click();
+      });
+
+      imagesInput.addEventListener('change', () => {
+        if (isLocked) return;
+        if (imagesInput.files && imagesInput.files.length > 0) {
+          handleLocalFiles(imagesInput.files, stagingZone);
+        }
+        imagesInput.value = '';
+      });
+
+      // Botón "Restaurar" (elimina todas las imágenes colocadas en las filas)
+      resetAllBtn.addEventListener('click', () => {
+        if (isLocked) return;
+        removeTierItems(tierBoard.querySelectorAll('.tier-item'));
+      });
+
+      // Botón "- Fila" (elimina la última fila hasta dejar S, A y B)
+      removeRowBtn.addEventListener('click', () => {
+        if (isLocked) return;
+        const currentCount = tierBoard.children.length;
+        if (currentCount > MIN_ROWS) {
+          const lastRow = tierBoard.lastElementChild;
+          if (lastRow) {
+            removeTierItems(lastRow.querySelectorAll('.tier-item'));
+            lastRow.remove();
+          }
+          updateRowControlButtons();
+          updateImageCounters();
+        }
+      });
+
+      // Botón "+ Fila" (agrega filas en orden hasta el límite F)
+      addRowBtn.addEventListener('click', () => {
+        if (isLocked) return;
+        const currentCount = tierBoard.children.length;
+        if (currentCount < MAX_ROWS) {
+          const nextDef = TIER_DEFINITIONS[currentCount];
+          tierBoard.appendChild(createTierRow(nextDef));
+          updateRowControlButtons();
+          updateImageCounters();
+        }
+      });
+
+      // Botón Candado
+      lockBtn.addEventListener('click', () => {
+        setLockedState(!isLocked);
+      });
+
+      // Permitir arrastrar desde el explorador de archivos sobre la ventana sin cancelación
+      function allowGlobalDrag(e) {
+        e.preventDefault();
+        if (e.dataTransfer) {
+          e.dataTransfer.dropEffect = isLocked ? 'none' : (draggedItem ? 'move' : 'copy');
+        }
+      }
+
+      window.addEventListener('dragenter', allowGlobalDrag);
+      window.addEventListener('dragover', allowGlobalDrag);
+      window.addEventListener('drop', (e) => e.preventDefault());
+
+      // Inicializar eventos de la bandeja inferior y vaciado individual
+      bindDropzoneEvents(stagingZone, stagingControls);
+
+      clearStagingBtn.addEventListener('click', () => {
+        if (isLocked) return;
+        removeTierItems(stagingZone.querySelectorAll('.tier-item'));
+        clearStagingNotice();
+      });
+
+      // Renderizar filas iniciales de la S a la F y actualizar controles y contadores
+      TIER_DEFINITIONS.forEach((def) => {
+        tierBoard.appendChild(createTierRow(def));
+      });
+      updateRowControlButtons();
+      updateImageCounters();
+    })();
+  </script>
+</body>
+</html>
